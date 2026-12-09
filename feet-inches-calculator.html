@@ -48,12 +48,23 @@ button:active{transform:translateY(1px)}
 .tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 label,.lab{font-size:14px;color:var(--mut);display:block;margin-bottom:4px}
 .note{font-size:13px;color:var(--mut);margin:10px 0 0}
-#expr{text-align:left;height:60px;font:600 26px/1 "Barlow Condensed",sans-serif;padding:0 14px}
-.live{font-size:15px;color:var(--mut);margin-top:6px;min-height:24px;overflow-wrap:anywhere}
 .live.err{color:var(--red)}
-.keys{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:12px}
-.keys button{padding:0;font:700 22px/1 "Barlow Condensed",sans-serif}
-.keys .k2{grid-column:span 2;font-size:17px}
+.disp{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.disp:focus-within{outline:3px solid var(--tape);outline-offset:1px}
+#expr{border:0;height:44px;padding:0;background:transparent;text-align:right;font:600 24px/1 "Barlow Condensed",sans-serif;outline:0;caret-color:var(--red)}
+.live{text-align:right;font:800 clamp(30px,5vw,40px)/1.1 "Barlow Condensed",sans-serif;color:var(--ink);min-height:44px;margin:0;white-space:nowrap;overflow-x:auto}
+.live.err{font:600 16px/1.3 Barlow,sans-serif;white-space:normal;padding-top:10px}
+.keys{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:12px}
+.keys button{padding:0;min-height:58px;font:700 26px/1 "Barlow Condensed",sans-serif;border-radius:8px}
+.keys .fn{background:var(--panel);font-size:20px}
+.keys .opk{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.keys .unit{background:var(--blk);color:var(--tape);border-color:var(--blk)}
+.keys .eq{background:var(--tape);color:var(--blk);border-color:var(--tape2);grid-column:span 2}
+.keys .w2{grid-column:span 2}
+.fhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:16px}
+.fhead .seg{margin:0}
+.fracs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px}
+.fracs button{padding:0;min-height:50px;font:700 21px/1 "Barlow Condensed",sans-serif;border-radius:8px}
 .hist{list-style:none;margin:0;padding:0}
 .hist li{border-top:1px solid var(--line)}
 .hist button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;justify-content:space-between;gap:12px;width:100%;padding:10px 4px;min-height:44px;flex-wrap:wrap}
@@ -115,15 +126,22 @@ label,.lab{font-size:14px;color:var(--mut);display:block;margin-bottom:4px}
 
 <section id="quick" role="tabpanel" aria-labelledby="t-quick" class="grid">
 <div class="panel">
-<label for="expr">Type a calculation</label>
-<input id="expr" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" value="3' 11&quot; + 4' 10-3/8&quot;">
-<div class="live" id="live"></div>
-<div class="keys" aria-label="Symbol keys">
-<button data-k="'" aria-label="Feet">'</button><button data-k='"' aria-label="Inches">"</button><button data-k="-" aria-label="Hyphen">-</button><button data-k="/" aria-label="Slash">/</button><button data-k="(">(</button><button data-k=")">)</button>
-<button data-k=" + " aria-label="Plus">+</button><button data-k=" - " aria-label="Minus">−</button><button data-k=" × " aria-label="Times">×</button><button data-k=" ÷ " aria-label="Divide">÷</button><button class="k2" id="kback">Delete</button>
-<button class="k2 prime" id="ksave">Save to history</button><button class="k2" id="kclear">Clear</button><button class="k2" id="kuse">Use answer</button>
+<div class="disp">
+<label for="expr" class="lab" style="margin:0">Calculation</label>
+<input id="expr" type="text" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" value="3' 11&quot; + 4' 10-3/8&quot;">
+<div class="live" id="live" aria-live="polite"></div>
 </div>
-<p class="note">Write feet with ' and inches with ". Fractions: 10-3/8, 10 3/8 or 3/8. Use + and - to add and subtract, × or * and ÷ to multiply and divide. A number with no unit counts as inches when added, and as a plain number when multiplying or dividing.</p>
+<div class="keys" id="keys" aria-label="Calculator keys">
+<button class="fn" data-a="clear">C</button><button class="fn" data-a="back" aria-label="Delete">⌫</button><button class="fn" data-k="(">(</button><button class="fn" data-k=")">)</button><button class="opk" data-k=" ÷ " aria-label="Divide">÷</button>
+<button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button class="unit" data-k="' " aria-label="Feet">ft '</button><button class="opk" data-k=" × " aria-label="Times">×</button>
+<button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button class="unit" data-k='" ' aria-label="Inches">in "</button><button class="opk" data-k=" - " aria-label="Minus">−</button>
+<button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button data-k=".">.</button><button class="opk" data-k=" + " aria-label="Plus">+</button>
+<button class="w2" data-k="0">0</button><button class="fn" data-a="ans" aria-label="Use answer">Ans</button><button class="eq" data-a="eq" aria-label="Equals, save to history">=</button>
+</div>
+<div class="fhead"><span class="lab" style="margin:0">Fractions of an inch</span>
+<div class="seg" role="group" aria-label="Fraction size"><button id="f8" aria-pressed="true">1/8</button><button id="f16" aria-pressed="false">1/16</button></div></div>
+<div class="fracs" id="fracs"></div>
+<p class="note">Tap the numbers, then ft ' or in ". A fraction after a number joins it, so 10 then 3/8 gives 10-3/8. = saves the calculation to history. Ans brings back the last answer.</p>
 </div>
 <aside class="result qres" aria-live="polite">
 <small id="qlab">Answer</small>
@@ -319,12 +337,12 @@ let qres=null;
 const quick=()=>{
   try{
     const r=evaluate(ex.value);
-    if(!r){qres=null;$('live').textContent='Type a calculation, for example 3\' 11" + 4\' 10-3/8"';$('live').classList.remove('err');$('qbig').textContent='—';$('qfacts').innerHTML='';$('qlab').textContent='Answer';draw();return}
+    if(!r){qres=null;$('live').textContent='0';$('live').classList.remove('err');$('qbig').textContent='—';$('qfacts').innerHTML='';$('qlab').textContent='Answer';draw();return}
     qres=describe(r);
     $('live').textContent='= '+qres.txt;$('live').classList.remove('err');
     $('qlab').textContent=qres.lab;$('qbig').textContent=qres.big;$('qbig').classList.toggle('neg',r.v<0);
     $('qfacts').innerHTML=facts(qres.f);
-  }catch(e){$('live').textContent=e.message;$('live').classList.add('err')}
+  }catch(e){if(!/[+\-×÷*\/(x]\s*$/.test(ex.value)){$('live').textContent=e.message;$('live').classList.add('err')}}
   draw();store('ftin-expr',ex.value);
 };
 const renderHist=()=>{
@@ -336,14 +354,35 @@ const saveHist=()=>{
   if(hSample){hist=[];hSample=false}
   hist.unshift({e:ex.value.trim(),r:qres.txt});hist=hist.slice(0,30);store('ftin-hist',hist);renderHist();
 };
-const ins=s=>{ex.focus();ex.setRangeText(s,ex.selectionStart,ex.selectionEnd,'end');quick()};
+const ins=s=>{const pre=ex.value.slice(0,ex.selectionStart);if(s[0]===' '&&/ $/.test(pre))s=s.slice(1);if(/^\s*$/.test(pre))s=s.trimStart();ex.setRangeText(s,ex.selectionStart,ex.selectionEnd,'end');quick()};
 ex.addEventListener('input',quick);
 ex.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();saveHist()}});
-document.querySelector('.keys').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)ins(b.dataset.k)});
-$('kback').onclick=()=>{ex.focus();const a=ex.selectionStart,b=ex.selectionEnd;if(a!==b)ex.setRangeText('',a,b,'end');else if(a>0)ex.setRangeText('',a-1,a,'end');quick()};
-$('kclear').onclick=()=>{ex.value='';ex.focus();quick()};
-$('ksave').onclick=saveHist;
-$('kuse').onclick=()=>{if(qres&&qres.len!=null){ex.value=qres.txt.replace('−','-');ex.focus();quick()}};
+let lastAns='';
+const back=()=>{
+  const a=ex.selectionStart,b=ex.selectionEnd;
+  if(a!==b)ex.setRangeText('',a,b,'end');
+  else if(a>0){const pre=ex.value.slice(0,a),m=pre.match(/ [+\-×÷] $|[\-]?\d+\/\d+$|' $|" $|.$/);ex.setRangeText('',a-m[0].length,a,'end')}
+  quick();
+};
+const fracKey=f=>{const pre=ex.value.slice(0,ex.selectionStart);ins(/\d$/.test(pre)?'-'+f:f)};
+$('keys').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.k!=null){ins(b.dataset.k);return}
+  const a=b.dataset.a;
+  if(a==='clear'){if(qres)lastAns=qres.txt;ex.value='';quick()}
+  else if(a==='back')back();
+  else if(a==='eq'){if(qres)lastAns=qres.txt;saveHist();if(qres&&qres.len!=null){ex.value=qres.txt.replace('−','-')+' ';ex.setSelectionRange(ex.value.length,ex.value.length);quick()}}
+  else if(a==='ans'){const v=qres&&!ex.value.trim()?qres.txt:lastAns||(qres?qres.txt:'');if(v)ins(v.replace('−','-').replace(/ sq ft| times/,''))}
+});
+let fden=8;
+const renderFr=()=>{
+  const list=fden===8?['1/8','1/4','3/8','1/2','5/8','3/4','7/8','/']:['1/16','3/16','5/16','7/16','9/16','11/16','13/16','15/16'];
+  $('fracs').innerHTML=list.map(f=>`<button data-f="${f}"${f==='/'?' aria-label="Slash"':''}>${f}</button>`).join('');
+};
+$('fracs').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;b.dataset.f==='/'?ins('/'):fracKey(b.dataset.f)});
+$('f8').onclick=()=>{fden=8;press('f8','f16');renderFr()};
+$('f16').onclick=()=>{fden=16;press('f16','f8');renderFr()};
+renderFr();
 $('hist').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(b){ex.value=hist[+b.dataset.h].e;quick();ex.focus()}});
 $('hclear').onclick=()=>{hist=[];hSample=false;store('ftin-hist',hist);renderHist()};
 
@@ -492,7 +531,7 @@ ${ticks}
 const ro=new ResizeObserver(draw);ro.observe(svg);
 
 const se=load('ftin-expr');if(typeof se==='string'&&se.trim())ex.value=se;
-renderHist();renderRows();list();md();conv();quick();show(location.hash.slice(1));
+renderHist();renderRows();list();md();conv();ex.setSelectionRange(ex.value.length,ex.value.length);quick();show(location.hash.slice(1));
 }
 </script>
 </body>
