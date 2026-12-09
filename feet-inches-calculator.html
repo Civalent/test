@@ -10,29 +10,33 @@
 <style>
 /* VOICE everyday work tool, for a person on site or at the drafting table
    IDEA a steel tape measure: yellow blade, black ticks, red foot markers
-   PICTURE the tape pulled out to the live total, drawn full width
+   PICTURE the tape pulled out to the current answer, drawn full width
    COLOUR white / night ground, tape yellow, black ink, tape red accent
    TYPE Barlow Condensed 800 for figures + Barlow for text
-   LAYOUT title, tape band, then rows and big result side by side; converter below; stacked on phones */
+   LAYOUT title and tabs, tape band, then the active tool: inputs left, big result right; stacked on phones */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#141414,#f2f2f2);--mut:light-dark(#5c5c5c,#a8a8a8);--line:light-dark(#d9d9d9,#363636);--panel:light-dark(#f6f6f4,#1c1c1c);--tape:#ffcf1a;--tape2:#f0b800;--red:#d7261e;--blk:#141414}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
-.band{padding:clamp(20px,3vw,40px) max(5vw,16px)}
+.band{padding:clamp(18px,3vw,36px) max(5vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
+header.band{padding-bottom:0}
 h1{font:800 clamp(34px,5vw,50px)/1.05 "Barlow Condensed",sans-serif;letter-spacing:-.01em;margin:0 0 4px;text-wrap:balance}
 h2{font:700 26px/1.1 "Barlow Condensed",sans-serif;margin:0 0 12px}
-.sub{color:var(--mut);margin:0}
-.tapeband{background:var(--blk);padding-block:18px}
-.fig{position:relative;height:150px}
+.sub{color:var(--mut);margin:0 0 16px}
+.bar{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 20px}
+.tabs{display:flex;gap:4px;overflow-x:auto}
+.tabs button{border:0;border-radius:8px 8px 0 0;background:var(--panel);font:700 19px/1 "Barlow Condensed",sans-serif;padding:0 16px;min-height:46px;white-space:nowrap;color:var(--mut)}
+.tabs button[aria-selected=true]{background:var(--blk);color:var(--tape)}
+.round{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mut);padding-bottom:6px}
+.round select{width:auto}
+.tapeband{background:var(--blk);padding-block:14px}
+.fig{position:relative;height:140px}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%}
 .grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;align-items:start}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
-.head,.row{display:grid;grid-template-columns:48px minmax(0,1fr) minmax(0,1fr) minmax(0,1.1fr) 40px;gap:8px;align-items:center}
-.head{font-size:13px;color:var(--mut);padding:0 0 6px}
-.row{padding:6px 0;border-top:1px solid var(--line)}
 input,select,button{font:inherit;font-size:16px;color:var(--ink)}
 input,select{width:100%;height:44px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
 input{text-align:right;font-variant-numeric:tabular-nums}
@@ -40,57 +44,104 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid 
 button{min-height:44px;border-radius:6px;border:1px solid var(--line);background:var(--bg);padding:0 14px;cursor:pointer;font-weight:600}
 button:hover{border-color:var(--ink)}
 button:active{transform:translateY(1px)}
-.op{width:48px;padding:0;font:800 22px/1 "Barlow Condensed",sans-serif}
-.op.minus{background:var(--red);color:#fff;border-color:var(--red)}
-.x{width:40px;padding:0;color:var(--mut);font-size:20px;border-color:transparent;background:transparent}
-.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .prime{background:var(--tape);border-color:var(--tape2);color:var(--blk)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+label,.lab{font-size:14px;color:var(--mut);display:block;margin-bottom:4px}
+.note{font-size:13px;color:var(--mut);margin:10px 0 0}
+#expr{text-align:left;height:60px;font:600 26px/1 "Barlow Condensed",sans-serif;padding:0 14px}
+.live{font-size:15px;color:var(--mut);margin-top:6px;min-height:24px;overflow-wrap:anywhere}
+.live.err{color:var(--red)}
+.keys{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:12px}
+.keys button{padding:0;font:700 22px/1 "Barlow Condensed",sans-serif}
+.keys .k2{grid-column:span 2;font-size:17px}
+.hist{list-style:none;margin:0;padding:0}
+.hist li{border-top:1px solid var(--line)}
+.hist button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;justify-content:space-between;gap:12px;width:100%;padding:10px 4px;min-height:44px;flex-wrap:wrap}
+.hist button:focus-visible{outline:3px solid var(--tape)}
+.hist .e{color:var(--mut);overflow-wrap:anywhere}
+.hist .r{font:700 19px/1.2 "Barlow Condensed",sans-serif;white-space:nowrap}
 .result{position:sticky;top:12px;background:var(--tape);color:var(--blk);border-radius:10px;padding:20px 22px}
 .result small{display:block;font-size:14px;font-weight:600}
-.big{font:800 clamp(48px,8vw,84px)/1 "Barlow Condensed",sans-serif;white-space:nowrap;margin:4px 0 14px;font-variant-numeric:tabular-nums}
+.big{font:800 clamp(44px,7.5vw,80px)/1 "Barlow Condensed",sans-serif;white-space:nowrap;margin:4px 0 14px;font-variant-numeric:tabular-nums}
 .big.neg{color:var(--red)}
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:10px 16px;border-top:2px solid var(--blk);padding-top:12px}
 .facts b{display:block;font:700 22px/1.15 "Barlow Condensed",sans-serif;white-space:nowrap}
 .facts span{font-size:13px}
 .result .tools button{background:var(--blk);color:#fff;border-color:var(--blk)}
-.prec{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:14px;font-weight:600}
-.prec select{width:auto;background:#fff;color:var(--blk);border-color:var(--blk)}
-.work{margin-top:14px;font-size:14px;color:var(--mut);overflow-wrap:anywhere}
-.md{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:16px;align-items:end}
-.md .trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.ops{display:flex;gap:6px}
-.ops button{width:52px;padding:0;font:800 26px/1 "Barlow Condensed",sans-serif}
-.ops button[aria-pressed=true],.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
-.seg button{min-height:36px;font-size:14px;padding:0 12px}
-.mres{margin-top:18px;border-top:2px solid var(--ink);padding-top:12px;display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:4px 24px;align-items:baseline}
-.mres .out{font-size:clamp(36px,6vw,52px)}
-.err{color:var(--red)}
-@media(max-width:700px){.md{grid-template-columns:minmax(0,1fr)}.ops{justify-content:flex-start}.mres{grid-template-columns:minmax(0,1fr)}}
-.conv{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:28px}
-.inrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-bottom:12px}
-label{font-size:14px;color:var(--mut);display:block;margin-bottom:4px}
-.out{font:800 40px/1.05 "Barlow Condensed",sans-serif;white-space:nowrap}
-.out2{color:var(--mut);font-size:15px;margin-top:4px}
-.note{font-size:13px;color:var(--mut);margin-top:10px}
 .toast{min-height:20px;font-size:13px;margin-top:8px}
-@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}.result{order:-1;position:static}}
-@media(max-width:600px){.fig{height:120px}.head,.row{grid-template-columns:44px minmax(0,1fr) minmax(0,1fr) minmax(0,1.2fr) 36px;gap:6px}.op{width:44px}.x{width:36px}input,select{padding:0 6px}}
+.head,.row{display:grid;grid-template-columns:48px minmax(0,1fr) minmax(0,1fr) minmax(0,1.1fr) 40px;gap:8px;align-items:center}
+.head{font-size:13px;color:var(--mut);padding:0 0 6px}
+.row{padding:6px 0;border-top:1px solid var(--line)}
+.op{width:48px;padding:0;font:800 22px/1 "Barlow Condensed",sans-serif}
+.op.minus{background:var(--red);color:#fff;border-color:var(--red)}
+.x{width:40px;padding:0;color:var(--mut);font-size:20px;border-color:transparent;background:transparent}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ops{display:flex;gap:6px;margin:16px 0}
+.ops button{width:56px;padding:0;font:800 26px/1 "Barlow Condensed",sans-serif}
+.ops button[aria-pressed=true],.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.seg .lab{margin:0 4px 0 0}
+.seg button{min-height:36px;font-size:14px;padding:0 12px}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.conv{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:28px}
+.out{font:800 40px/1.05 "Barlow Condensed",sans-serif;white-space:nowrap;margin-top:8px}
+.out2{color:var(--mut);font-size:15px;margin-top:4px}
+[hidden]{display:none!important}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}.result{position:static}.qres{order:2}.qhist{order:3}}
+@media(max-width:600px){.fig{height:116px}.head,.row{grid-template-columns:44px minmax(0,1fr) minmax(0,1fr) minmax(0,1.2fr) 36px;gap:6px}.op{width:44px}.x{width:36px}input,select{padding:0 6px}.tabs button{padding:0 11px;font-size:17px}}
 </style>
 </head>
 <body>
 <header class="band"><div class="wrap">
 <h1>Feet and inches calculator</h1>
-<p class="sub">Add, subtract, multiply and divide lengths, and convert inches to feet.</p>
+<p class="sub">Add, subtract, multiply, divide and convert lengths in feet and inches.</p>
+<div class="bar">
+<div class="tabs" role="tablist" aria-label="Tools">
+<button role="tab" id="t-quick" aria-controls="quick" aria-selected="true">Quick calc</button>
+<button role="tab" id="t-list" aria-controls="list" aria-selected="false">Add a list</button>
+<button role="tab" id="t-muldiv" aria-controls="muldiv" aria-selected="false">Multiply / divide</button>
+<button role="tab" id="t-convert" aria-controls="convert" aria-selected="false">Convert</button>
+</div>
+<div class="round"><label for="den" style="margin:0">Round to</label>
+<select id="den"><option value="2">1/2"</option><option value="4">1/4"</option><option value="8">1/8"</option><option value="16" selected>1/16"</option><option value="32">1/32"</option></select></div>
+</div>
 </div></header>
 
-<section class="band tapeband" aria-label="Tape measure showing the total"><div class="wrap">
+<section class="tapeband band" aria-label="Tape measure showing the answer"><div class="wrap">
 <div class="fig"><svg id="tape" role="img" aria-label="Tape measure"></svg></div>
 </div></section>
 
-<main class="band"><div class="wrap grid">
-<section class="panel" aria-labelledby="sumh">
-<h2 id="sumh">Lengths to add</h2>
+<main class="band"><div class="wrap">
+
+<section id="quick" role="tabpanel" aria-labelledby="t-quick" class="grid">
+<div class="panel">
+<label for="expr">Type a calculation</label>
+<input id="expr" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" value="3' 11&quot; + 4' 10-3/8&quot;">
+<div class="live" id="live"></div>
+<div class="keys" aria-label="Symbol keys">
+<button data-k="'" aria-label="Feet">'</button><button data-k='"' aria-label="Inches">"</button><button data-k="-" aria-label="Hyphen">-</button><button data-k="/" aria-label="Slash">/</button><button data-k="(">(</button><button data-k=")">)</button>
+<button data-k=" + " aria-label="Plus">+</button><button data-k=" - " aria-label="Minus">−</button><button data-k=" × " aria-label="Times">×</button><button data-k=" ÷ " aria-label="Divide">÷</button><button class="k2" id="kback">Delete</button>
+<button class="k2 prime" id="ksave">Save to history</button><button class="k2" id="kclear">Clear</button><button class="k2" id="kuse">Use answer</button>
+</div>
+<p class="note">Write feet with ' and inches with ". Fractions: 10-3/8, 10 3/8 or 3/8. Use + and - to add and subtract, × or * and ÷ to multiply and divide. A number with no unit counts as inches when added, and as a plain number when multiplying or dividing.</p>
+</div>
+<aside class="result qres" aria-live="polite">
+<small id="qlab">Answer</small>
+<div class="big" id="qbig">0' 0"</div>
+<div class="facts" id="qfacts"></div>
+<div class="tools"><button data-copy="q">Copy answer</button></div>
+<div class="toast" id="qtoast"></div>
+</aside>
+<div class="panel qhist">
+<div class="seg" style="justify-content:space-between"><h2 style="margin:0">History</h2><button id="hclear">Clear history</button></div>
+<ul class="hist" id="hist"></ul>
+<p class="note" id="hsample">Example calculations. Tap one to load it.</p>
+</div>
+</section>
+
+<section id="list" role="tabpanel" aria-labelledby="t-list" class="grid" hidden>
+<div class="panel">
+<h2>Lengths to add</h2>
 <div class="head"><span>+/−</span><span>Feet</span><span>Inches</span><span>Fraction</span><span></span></div>
 <div id="rows"></div>
 <div class="tools">
@@ -99,8 +150,7 @@ label{font-size:14px;color:var(--mut);display:block;margin-bottom:4px}
 <button id="clear">Clear all</button>
 </div>
 <p class="note" id="sample">Example measurements are loaded. Clear all to start your own.</p>
-</section>
-
+</div>
 <aside class="result" aria-live="polite">
 <small>Total</small>
 <div class="big" id="total">0' 0"</div>
@@ -109,26 +159,21 @@ label{font-size:14px;color:var(--mut);display:block;margin-bottom:4px}
 <div><b id="tft">0 ft</b><span>Decimal feet</span></div>
 <div><b id="tm">0 m</b><span>Metric</span></div>
 </div>
-<div class="prec"><label for="den" style="color:inherit;margin:0">Round to</label>
-<select id="den"><option value="2">1/2"</option><option value="4">1/4"</option><option value="8">1/8"</option><option value="16" selected>1/16"</option><option value="32">1/32"</option></select></div>
-<div class="tools"><button id="copy">Copy total</button></div>
-<div class="toast" id="toast"></div>
+<div class="tools"><button data-copy="l">Copy total</button></div>
+<div class="toast" id="ltoast"></div>
 </aside>
-</div></main>
+</section>
 
-<section class="band" style="padding-top:0" aria-labelledby="mdh"><div class="wrap panel">
-<h2 id="mdh">Multiply or divide</h2>
-<div class="md">
-<div>
-<div class="seg"><span style="font-size:14px;color:var(--mut);align-self:center">Length A</span><button id="usetot">Use total</button></div>
+<section id="muldiv" role="tabpanel" aria-labelledby="t-muldiv" class="grid" hidden>
+<div class="panel">
+<div class="seg"><span class="lab">Length A</span><button id="usetot">Use list total</button></div>
 <div class="trio">
 <div><label for="aft">Feet</label><input id="aft" type="number" inputmode="decimal" step="any" min="0" value="24"></div>
 <div><label for="ain">Inches</label><input id="ain" type="number" inputmode="decimal" step="any" min="0" value="0"></div>
 <div><label for="afr">Fraction</label><select id="afr"></select></div>
-</div></div>
+</div>
 <div class="ops" role="group" aria-label="Operation"><button id="opd" aria-pressed="true" aria-label="Divide">÷</button><button id="opm" aria-pressed="false" aria-label="Multiply">×</button></div>
-<div>
-<div class="seg" role="group" aria-label="B is"><span style="font-size:14px;color:var(--mut);align-self:center">B is a</span><button id="blen" aria-pressed="true">Length</button><button id="bnum" aria-pressed="false">Plain number</button></div>
+<div class="seg" role="group" aria-label="B is"><span class="lab">B is a</span><button id="blen" aria-pressed="true">Length</button><button id="bnum" aria-pressed="false">Plain number</button></div>
 <div class="trio" id="bl">
 <div><label for="bft">Feet</label><input id="bft" type="number" inputmode="decimal" step="any" min="0" value="0"></div>
 <div><label for="bin">Inches</label><input id="bin" type="number" inputmode="decimal" step="any" min="0" value="7"></div>
@@ -136,33 +181,37 @@ label{font-size:14px;color:var(--mut);display:block;margin-bottom:4px}
 </div>
 <div id="bn" hidden><label for="bx">Number</label><input id="bx" type="number" inputmode="decimal" step="any" value="4"></div>
 </div>
-</div>
-<div class="mres" aria-live="polite"><div class="out" id="mo"></div><div class="out2" id="mo2"></div></div>
-</div></section>
+<aside class="result" aria-live="polite">
+<small id="mlab">Answer</small>
+<div class="big" id="mbig"></div>
+<div class="facts" id="mfacts"></div>
+</aside>
+</section>
 
-<section class="band" style="padding-top:0"><div class="wrap">
+<section id="convert" role="tabpanel" aria-labelledby="t-convert" hidden>
 <div class="conv">
 <div class="panel">
 <h2>Inches to feet</h2>
-<div class="inrow">
+<div class="duo">
 <div><label for="ci">Inches</label><input id="ci" type="number" inputmode="decimal" step="any" value="100"></div>
 <div><label for="cf">Fraction</label><select id="cf"></select></div>
 </div>
-<div class="out" id="co">8' 4"</div>
+<div class="out" id="co"></div>
 <div class="out2" id="co2"></div>
 </div>
 <div class="panel">
 <h2>Feet to inches</h2>
-<div class="inrow">
+<div class="duo">
 <div><label for="fi">Feet (decimals allowed)</label><input id="fi" type="number" inputmode="decimal" step="any" value="7.75"></div>
-<div></div>
 </div>
-<div class="out" id="fo">93"</div>
+<div class="out" id="fo"></div>
 <div class="out2" id="fo2"></div>
 </div>
 </div>
-<p class="note">1 foot = 12 inches · 1 inch = 25.4 mm. Results round to the fraction chosen in the total panel.</p>
-</div></section>
+<p class="note">1 foot = 12 inches · 1 inch = 25.4 mm.</p>
+</section>
+
+</div></main>
 
 <script>
 {
@@ -170,110 +219,262 @@ const FR=['0','1/16','1/8','3/16','1/4','5/16','3/8','7/16','1/2','9/16','5/8','
 const frv=s=>{if(!s||s==='0')return 0;const[a,b]=s.split('/');return a/b};
 const frOpts=sel=>FR.map(f=>`<option value="${f}"${f===sel?' selected':''}>${f==='0'?'—':f+'"'}</option>`).join('');
 const $=id=>document.getElementById(id);
-const SAMPLE=[{op:1,ft:12,in:6,fr:'1/2'},{op:1,ft:8,in:3,fr:'3/4'},{op:1,ft:0,in:46,fr:'0'},{op:-1,ft:2,in:10,fr:'1/8'}];
-let rows,den=16,undoStack=[],isSample=true;
-try{const s=JSON.parse(localStorage.getItem('ftin')||'null');if(s&&Array.isArray(s.rows)){rows=s.rows;den=s.den||16;isSample=false}}catch(e){}
-if(!rows)rows=SAMPLE.map(r=>({...r}));
-$('den').value=den;
-$('cf').innerHTML=frOpts('0');$('afr').innerHTML=frOpts('0');$('bfr').innerHTML=frOpts('0');
-let mop='d',bmode='len';
-
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const gcd=(a,b)=>b?gcd(b,a%b):a;
 const num=v=>{const n=parseFloat(v);return isFinite(n)?n:0};
-const fmt=(inches,d)=>{
+const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const load=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+
+let den=16,tab='quick';
+const fmt=(inches,d=den)=>{
   const neg=inches<0;let n=Math.round(Math.abs(inches)*d);
   const ft=Math.floor(n/(12*d));n-=ft*12*d;
-  let w=Math.floor(n/d),f=n%d,s='';
-  if(f){const g=gcd(f,d);s=` ${f/g}/${d/g}`}
-  if(neg&&(ft||w||f))return `−${ft}' ${w}${s}"`;
-  return `${ft}' ${w}${s}"`;
-};
-const fmtIn=(inches,d)=>{
-  const neg=inches<0;let n=Math.round(Math.abs(inches)*d);
   const w=Math.floor(n/d),f=n%d;let s='';
-  if(f){const g=gcd(f,d);s=`${w?w+' ':''}${f/g}/${d/g}`}else s=String(w);
-  return (neg&&n?'−':'')+s.replace(/\B(?=(\d{3})+(?!\d))/,',')+'"';
+  if(f){const g=gcd(f,d);s=` ${f/g}/${d/g}`}
+  return `${neg&&(ft||w||f)?'−':''}${ft.toLocaleString()}' ${w}${s}"`;
+};
+const fmtIn=(inches,d=den)=>{
+  const neg=inches<0;const n=Math.round(Math.abs(inches)*d);
+  const w=Math.floor(n/d),f=n%d;let s;
+  if(f){const g=gcd(f,d);s=`${w?w.toLocaleString()+' ':''}${f/g}/${d/g}`}else s=w.toLocaleString();
+  return (neg&&n?'−':'')+s+'"';
 };
 const dec=(v,p)=>(Math.round(v*10**p)/10**p).toLocaleString(undefined,{maximumFractionDigits:p});
 const metric=inches=>{const mm=inches*25.4;return Math.abs(mm)>=1000?dec(mm/1000,3)+' m':dec(mm,1)+' mm'};
+const facts=a=>a.map(([v,l])=>`<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
+const lenFacts=v=>[[fmtIn(v),'Total inches'],[dec(v/12,4)+' ft','Decimal feet'],[metric(v),'Metric']];
+
+/* ---------- expression parser ---------- */
+const tokenize=src=>{
+  const s=src.replace(/[’′‘]/g,"'").replace(/[”″“]/g,'"').replace(/''/g,'"').replace(/[−–—]/g,'-').toLowerCase();
+  const t=[];let i=0,m;
+  while(i<s.length){
+    const r=s.slice(i);
+    if(m=r.match(/^\s+/)){i+=m[0].length;continue}
+    if((m=r.match(/^(\d+)\/(\d+)/))&&+m[1]<+m[2]){t.push({k:'n',v:m[1]/m[2]});i+=m[0].length;continue}
+    if(m=r.match(/^(\d+(?:\.\d+)?|\.\d+)/)){
+      let v=+m[1],len=m[0].length;
+      const f=!m[1].includes('.')&&r.slice(len).match(/^(?:-|\s+)(\d+)\/(\d+)/);
+      if(f&&+f[1]<+f[2]&&+f[2]>0){v+=f[1]/f[2];len+=f[0].length}
+      t.push({k:'n',v});i+=len;continue;
+    }
+    if(m=r.match(/^(feet|foot|ft|')/)){t.push({k:'ft'});i+=m[0].length;continue}
+    if(m=r.match(/^(inches|inch|in|")/)){t.push({k:'in'});i+=m[0].length;continue}
+    if('+-*x×/÷()'.includes(r[0])){t.push({k:'op',v:r[0]==='x'||r[0]==='×'?'*':r[0]==='÷'?'/':r[0]});i++;continue}
+    throw new Error(`I don't understand “${r[0]}”`);
+  }
+  return t;
+};
+const evaluate=src=>{
+  const t=tokenize(src);let p=0;
+  if(!t.length)return null;
+  const isOp=v=>t[p]&&t[p].k==='op'&&v.includes(t[p].v);
+  const add=(a,b,s)=>{
+    if(a.d===b.d)return{v:a.v+s*b.v,d:a.d};
+    if(a.d+b.d===1)return{v:a.v+s*b.v,d:1};
+    throw new Error("Can't add a length and an area");
+  };
+  const mul=(a,b)=>{const d=a.d+b.d;if(d>2)throw new Error('That would be more than an area');return{v:a.v*b.v,d}};
+  const div=(a,b)=>{
+    if(b.v===0)throw new Error("Can't divide by 0");
+    const d=a.d-b.d;if(d<0)throw new Error("Can't divide a number by a length");
+    const q=a.v/b.v,o={v:q,d};
+    if(a.d===1&&b.d===1){const w=Math.floor(q+1e-9);o.pieces=w;o.left=Math.max(0,a.v-w*b.v)}
+    return o;
+  };
+  const prim=()=>{
+    const k=t[p];
+    if(!k)throw new Error('Something is missing at the end');
+    if(k.k==='op'&&k.v==='('){p++;const e=expr();if(!isOp(')'))throw new Error('Missing )');p++;return e}
+    if(k.k==='op'&&k.v==='-'){p++;const e=prim();return{...e,v:-e.v}}
+    if(k.k==='op'&&k.v==='+'){p++;return prim()}
+    if(k.k!=='n')throw new Error(k.k==='op'?`Unexpected “${k.v}”`:'A unit needs a number before it');
+    p++;
+    if(t[p]&&t[p].k==='ft'){
+      p++;let v=k.v*12;
+      if(t[p]&&t[p].k==='n'&&!(t[p+1]&&t[p+1].k==='ft')){v+=t[p].v;p++;if(t[p]&&t[p].k==='in')p++}
+      return{v,d:1};
+    }
+    if(t[p]&&t[p].k==='in'){p++;return{v:k.v,d:1}}
+    return{v:k.v,d:0};
+  };
+  const term=()=>{let a=prim();while(isOp('*/')){const o=t[p++].v,b=prim();a=o==='*'?mul(a,b):div(a,b)}return a};
+  const expr=()=>{let a=term();while(isOp('+-')){const s=t[p++].v==='+'?1:-1;a=add(a,term(),s)}return a};
+  const r=expr();
+  if(p<t.length)throw new Error(t[p].k==='op'?`Unexpected “${t[p].v}”`:'Add + − × or ÷ between lengths');
+  return r;
+};
+const describe=r=>{
+  if(r.d===1)return{lab:'Length',big:fmt(r.v),f:lenFacts(r.v),txt:fmt(r.v),len:r.v};
+  if(r.d===2)return{lab:'Area',big:dec(r.v/144,3)+' sq ft',f:[[dec(r.v,2)+' sq in','Square inches'],[dec(r.v*0.00064516,3)+' m²','Metric']],txt:dec(r.v/144,3)+' sq ft',len:null};
+  const f=r.pieces!=null?[[`${r.pieces} piece${r.pieces===1?'':'s'}`,'Whole pieces that fit'],[fmt(r.left),'Left over'],[fmtIn(r.left),'Left over, inches']]:[];
+  return{lab:r.pieces!=null?'Times it fits':'Number',big:dec(r.v,4)+(r.pieces!=null?' times':''),f,txt:dec(r.v,4),len:null};
+};
+
+/* ---------- quick calc ---------- */
+const ex=$('expr');
+const SAMPLE_H=[{e:`24' ÷ 7"`,r:'41.1429 times'},{e:`12' 6-1/2" - 2' 10 1/8"`,r:`9' 8 3/8"`},{e:`5' 4" × 3`,r:`16' 0"`}];
+let hist=load('ftin-hist'),hSample=!hist;if(!hist)hist=SAMPLE_H.slice();
+let qres=null;
+const quick=()=>{
+  try{
+    const r=evaluate(ex.value);
+    if(!r){qres=null;$('live').textContent='Type a calculation, for example 3\' 11" + 4\' 10-3/8"';$('live').classList.remove('err');$('qbig').textContent='—';$('qfacts').innerHTML='';$('qlab').textContent='Answer';draw();return}
+    qres=describe(r);
+    $('live').textContent='= '+qres.txt;$('live').classList.remove('err');
+    $('qlab').textContent=qres.lab;$('qbig').textContent=qres.big;$('qbig').classList.toggle('neg',r.v<0);
+    $('qfacts').innerHTML=facts(qres.f);
+  }catch(e){$('live').textContent=e.message;$('live').classList.add('err')}
+  draw();store('ftin-expr',ex.value);
+};
+const renderHist=()=>{
+  $('hist').innerHTML=hist.length?hist.map((h,i)=>`<li><button data-h="${i}"><span class="e">${esc(h.e)}</span><span class="r">= ${esc(h.r)}</span></button></li>`).join(''):'<li class="note" style="border:0">Saved calculations show here.</li>';
+  $('hsample').hidden=!hSample||!hist.length;
+};
+const saveHist=()=>{
+  if(!qres||$('live').classList.contains('err'))return;
+  if(hSample){hist=[];hSample=false}
+  hist.unshift({e:ex.value.trim(),r:qres.txt});hist=hist.slice(0,30);store('ftin-hist',hist);renderHist();
+};
+const ins=s=>{ex.focus();ex.setRangeText(s,ex.selectionStart,ex.selectionEnd,'end');quick()};
+ex.addEventListener('input',quick);
+ex.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();saveHist()}});
+document.querySelector('.keys').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)ins(b.dataset.k)});
+$('kback').onclick=()=>{ex.focus();const a=ex.selectionStart,b=ex.selectionEnd;if(a!==b)ex.setRangeText('',a,b,'end');else if(a>0)ex.setRangeText('',a-1,a,'end');quick()};
+$('kclear').onclick=()=>{ex.value='';ex.focus();quick()};
+$('ksave').onclick=saveHist;
+$('kuse').onclick=()=>{if(qres&&qres.len!=null){ex.value=qres.txt.replace('−','-');ex.focus();quick()}};
+$('hist').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(b){ex.value=hist[+b.dataset.h].e;quick();ex.focus()}});
+$('hclear').onclick=()=>{hist=[];hSample=false;store('ftin-hist',hist);renderHist()};
+
+/* ---------- list ---------- */
+const SAMPLE=[{op:1,ft:12,in:6,fr:'1/2'},{op:1,ft:8,in:3,fr:'3/4'},{op:1,ft:0,in:46,fr:'0'},{op:-1,ft:2,in:10,fr:'1/8'}];
+let rows,undoStack=[],isSample=true,total=0;
+const saved=load('ftin');
+if(saved&&Array.isArray(saved.rows)){rows=saved.rows;den=saved.den||16;isSample=false}else rows=SAMPLE.map(r=>({...r}));
 const rowIn=r=>r.op*(num(r.ft)*12+num(r.in)+frv(r.fr));
-
-const save=()=>{try{localStorage.setItem('ftin',JSON.stringify({rows,den}))}catch(e){}};
 const snap=()=>{undoStack.push(JSON.stringify(rows));if(undoStack.length>40)undoStack.shift();$('undo').disabled=false};
-
 const renderRows=()=>{
   $('rows').innerHTML=rows.map((r,i)=>`<div class="row" data-i="${i}">
 <button class="op${r.op<0?' minus':''}" data-a="op" aria-label="${r.op<0?'Subtract':'Add'} this length">${r.op<0?'−':'+'}</button>
 <input id="ft${i}" data-k="ft" type="number" inputmode="decimal" step="any" min="0" value="${r.ft===''?'':num(r.ft)}" aria-label="Feet, row ${i+1}" placeholder="0">
 <input id="in${i}" data-k="in" type="number" inputmode="decimal" step="any" min="0" value="${r.in===''?'':num(r.in)}" aria-label="Inches, row ${i+1}" placeholder="0">
-<select id="fr${i}" data-k="fr" aria-label="Fraction of inch, row ${i+1}">${frOpts(r.fr)}</select>
+<select id="fr${i}" data-k="fr" aria-label="Fraction of inch, row ${i+1}">${frOpts(FR.includes(r.fr)?r.fr:'0')}</select>
 <button class="x" data-a="del" aria-label="Remove row ${i+1}">×</button></div>`).join('');
   $('sample').hidden=!isSample;
 };
-
-let total=0;
-const calc=()=>{
+const list=()=>{
   total=rows.reduce((a,r)=>a+rowIn(r),0);
-  $('total').textContent=fmt(total,den);
-  $('total').classList.toggle('neg',total<0);
-  $('tin').textContent=fmtIn(total,den);
-  $('tft').textContent=dec(total/12,3)+' ft';
-  $('tm').textContent=metric(total);
-  conv();md();draw();save();
+  $('total').textContent=fmt(total);$('total').classList.toggle('neg',total<0);
+  $('tin').textContent=fmtIn(total);$('tft').textContent=dec(total/12,3)+' ft';$('tm').textContent=metric(total);
+  store('ftin',{rows,den});draw();
 };
+$('rows').addEventListener('input',e=>{
+  const k=e.target.dataset.k;if(!k)return;
+  if(!e.target._snap){snap();e.target._snap=1}
+  rows[+e.target.closest('.row').dataset.i][k]=e.target.value;list();
+});
+$('rows').addEventListener('focusout',e=>{e.target._snap=0});
+$('rows').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const i=+b.closest('.row').dataset.i;snap();
+  if(b.dataset.a==='op')rows[i].op*=-1;
+  else{rows.splice(i,1);if(!rows.length)rows.push({op:1,ft:'',in:'',fr:'0'})}
+  renderRows();list();
+  const f=document.querySelector(`.row[data-i="${Math.min(i,rows.length-1)}"] [data-a="${b.dataset.a}"]`);if(f)f.focus();
+});
+$('rows').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('add').click()}});
+$('add').onclick=()=>{snap();rows.push({op:1,ft:'',in:'',fr:'0'});renderRows();list();$('ft'+(rows.length-1)).focus()};
+$('clear').onclick=()=>{snap();rows=[{op:1,ft:'',in:'',fr:'0'}];isSample=false;renderRows();list();$('ft0').focus()};
+$('undo').onclick=()=>{const s=undoStack.pop();if(s){rows=JSON.parse(s);renderRows();list()}$('undo').disabled=!undoStack.length};
 
-const conv=()=>{
-  const i=num($('ci').value)+frv($('cf').value);
-  $('co').textContent=fmt(i,den);
-  $('co2').textContent=`${dec(i/12,4)} ft · ${metric(i)}`;
-  const f=num($('fi').value),fi=f*12;
-  $('fo').textContent=fmtIn(fi,den);
-  $('fo2').textContent=`${fmt(fi,den)} · ${metric(fi)}`;
-};
-
-function md(){
+/* ---------- multiply / divide ---------- */
+$('afr').innerHTML=frOpts('0');$('bfr').innerHTML=frOpts('0');$('cf').innerHTML=frOpts('0');
+let mop='d',bmode='len',mres=null;
+const md=()=>{
   const a=num($('aft').value)*12+num($('ain').value)+frv($('afr').value);
-  const aS=fmt(a,den);let o='',o2='',bad=false;
-  if(bmode==='num'){
-    const x=num($('bx').value);
-    if(mop==='d'&&x===0){bad=true;o='Can’t divide by 0'}
-    else{const r=mop==='d'?a/x:a*x;o=fmt(r,den);o2=`${aS} ${mop==='d'?'÷':'×'} ${dec(x,4)} = ${fmtIn(r,den)} · ${dec(r/12,4)} ft · ${metric(r)}`}
-  }else{
-    const b=num($('bft').value)*12+num($('bin').value)+frv($('bfr').value),bS=fmt(b,den);
-    if(mop==='d'){
-      if(b===0){bad=true;o='Can’t divide by 0'}
-      else{const q=a/b,w=Math.floor(q+1e-9),left=a-w*b;
-        o=dec(q,4)+' times';
-        o2=`${aS} ÷ ${bS}: ${w} whole piece${w===1?'':'s'} fit, ${fmt(Math.max(0,left),den)} left over (${fmtIn(Math.max(0,left),den)}).`}
-    }else{
-      const sq=a*b;o=dec(sq/144,3)+' sq ft';
-      o2=`${aS} × ${bS} = ${dec(sq,2)} sq in · ${dec(sq*0.00064516,3)} m²`;
-    }
-  }
-  $('mo').textContent=o;$('mo').classList.toggle('err',bad);$('mo2').textContent=o2;
-}
+  const A={v:a,d:1},B=bmode==='num'?{v:num($('bx').value),d:0}:{v:num($('bft').value)*12+num($('bin').value)+frv($('bfr').value),d:1};
+  try{
+    let r;
+    if(mop==='m')r={v:A.v*B.v,d:1+B.d};
+    else{if(B.v===0)throw new Error("Can't divide by 0");const q=A.v/B.v;r={v:q,d:1-B.d};if(B.d===1){r.pieces=Math.floor(q+1e-9);r.left=Math.max(0,A.v-r.pieces*B.v)}}
+    mres=describe(r);
+    $('mlab').textContent=`${fmt(A.v)} ${mop==='m'?'×':'÷'} ${B.d?fmt(B.v):dec(B.v,4)}`;
+    $('mbig').textContent=mres.big;$('mbig').classList.remove('neg');$('mfacts').innerHTML=facts(mres.f);
+  }catch(e){mres=null;$('mlab').textContent='Answer';$('mbig').textContent=e.message;$('mbig').classList.add('neg');$('mfacts').innerHTML=''}
+  draw();
+};
+['aft','ain','afr','bft','bin','bfr','bx'].forEach(id=>$(id).addEventListener('input',md));
+const press=(on,off)=>{$(on).setAttribute('aria-pressed','true');$(off).setAttribute('aria-pressed','false')};
+$('opd').onclick=()=>{mop='d';press('opd','opm');md()};
+$('opm').onclick=()=>{mop='m';press('opm','opd');md()};
+$('blen').onclick=()=>{bmode='len';press('blen','bnum');$('bl').hidden=false;$('bn').hidden=true;md()};
+$('bnum').onclick=()=>{bmode='num';press('bnum','blen');$('bl').hidden=true;$('bn').hidden=false;md()};
+$('usetot').onclick=()=>{
+  const n=Math.round(Math.abs(total)*16),ft=Math.floor(n/192),r=n-ft*192;
+  $('aft').value=ft;$('ain').value=Math.floor(r/16);$('afr').value=FR[r%16];md();
+};
+
+/* ---------- convert ---------- */
+let cin=0;
+const conv=()=>{
+  cin=num($('ci').value)+frv($('cf').value);
+  $('co').textContent=fmt(cin);$('co2').textContent=`${dec(cin/12,4)} ft · ${metric(cin)}`;
+  const fi=num($('fi').value)*12;
+  $('fo').textContent=fmtIn(fi);$('fo2').textContent=`${fmt(fi)} · ${metric(fi)}`;
+  draw();
+};
+['ci','cf','fi'].forEach(id=>$(id).addEventListener('input',conv));
+
+/* ---------- copy, rounding, tabs ---------- */
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-copy]');if(!b)return;
+  const q=b.dataset.copy==='q',el=$(q?'qtoast':'ltoast');
+  const txt=q?(qres?`${ex.value.trim()} = ${qres.txt}`:''):`${$('total').textContent} (${$('tin').textContent}, ${$('tft').textContent})`;
+  if(!txt)return;
+  try{await navigator.clipboard.writeText(txt);el.textContent='Copied: '+txt}catch(err){el.textContent='Copy blocked here: '+txt}
+});
+$('den').value=den;
+$('den').onchange=e=>{den=+e.target.value;quick();list();md();conv()};
+const TABS=['quick','list','muldiv','convert'];
+const show=name=>{
+  tab=TABS.includes(name)?name:'quick';
+  TABS.forEach(n=>{$(n).hidden=n!==tab;$('t-'+n).setAttribute('aria-selected',n===tab)});
+  draw();
+};
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[role=tab]');if(b){const n=b.id.slice(2);history.replaceState(null,'','#'+n);show(n)}});
+document.querySelector('.tabs').addEventListener('keydown',e=>{
+  if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;
+  const i=(TABS.indexOf(tab)+(e.key==='ArrowRight'?1:3))%4;$('t-'+TABS[i]).click();$('t-'+TABS[i]).focus();
+});
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+
+/* ---------- tape ---------- */
 const svg=$('tape');
-const draw=()=>{
+function draw(){
   const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
+  let len=0,lbl='—';
+  if(tab==='quick'){if(qres){len=qres.len??0;lbl=qres.txt}}
+  else if(tab==='list'){len=total;lbl=fmt(total)}
+  else if(tab==='muldiv'){if(mres){len=mres.len??0;lbl=mres.txt}}
+  else{len=cin;lbl=fmt(cin)}
   const narrow=W<520,cw=narrow?62:92,x0=cw+4,x1=W-10,y0=H*0.34,bh=H*0.5;
-  const t=Math.max(0,total),span=Math.max(2,Math.ceil((t+0.001)/12));
+  const t=Math.max(0,len),span=Math.max(2,Math.ceil((t+0.001)/12));
   const px=(x1-x0)/(span*12);
   let ticks='';
   const step=px>=14?1/8:px>=7?1/4:px>=3.5?1/2:px>=1.2?1:px*12>=10?12:Infinity;
   if(step<Infinity)for(let v=0;v<=span*12+1e-9;v+=step){
     const x=x0+v*px,whole=Math.abs(v-Math.round(v))<1e-9;
-    const len=v%12===0?bh*0.62:whole?(Math.round(v)%6===0?bh*0.46:bh*0.36):Math.abs(v*2-Math.round(v*2))<1e-9?bh*0.26:Math.abs(v*4-Math.round(v*4))<1e-9?bh*0.18:bh*0.12;
-    ticks+=`<line x1="${x}" x2="${x}" y1="${y0}" y2="${y0+len}" stroke="#141414" stroke-width="${whole?1.4:1}"/>`;
+    const l=v%12===0?bh*0.62:whole?(Math.round(v)%6===0?bh*0.46:bh*0.36):Math.abs(v*2-Math.round(v*2))<1e-9?bh*0.26:Math.abs(v*4-Math.round(v*4))<1e-9?bh*0.18:bh*0.12;
+    ticks+=`<line x1="${x}" x2="${x}" y1="${y0}" y2="${y0+l}" stroke="#141414" stroke-width="${whole?1.4:1}"/>`;
     if(whole&&v%12!==0&&px>=16)ticks+=`<text x="${x}" y="${y0+bh-6}" font-size="13" text-anchor="middle" fill="#141414">${Math.round(v)%12}</text>`;
   }
-  const lblEvery=Math.max(1,Math.ceil(46/(px*12)));
+  const every=Math.max(1,Math.ceil(46/(px*12)));
   for(let f=1;f<=span;f++){
-    if(f%lblEvery)continue;const x=x0+f*12*px;if(x+String(f).length*9+18>x1-6)continue;
-    ticks+=`<rect x="${x+2}" y="${y0+bh*0.52}" width="${String(f).length*9+16}" height="20" fill="#d7261e" rx="2"/><text x="${x+10}" y="${y0+bh*0.52+15}" font-size="14" font-weight="700" fill="#fff">${f}F</text>`;
+    if(f%every)continue;const x=x0+f*12*px,w=String(f).length*9+16;if(x+w+2>x1-6)continue;
+    ticks+=`<rect x="${x+2}" y="${y0+bh*0.52}" width="${w}" height="20" fill="#d7261e" rx="2"/><text x="${x+10}" y="${y0+bh*0.52+15}" font-size="14" font-weight="700" fill="#fff">${f}F</text>`;
   }
-  const mx=x0+Math.min(t,span*12)*px;
-  const lbl=fmt(total,den),lw=lbl.length*9.5+18;
-  const lx=Math.min(Math.max(mx-lw/2,x0),W-lw-4);
+  const mx=x0+Math.min(t,span*12)*px,lw=lbl.length*9.5+18,lx=Math.min(Math.max(mx-lw/2,x0),W-lw-4);
   svg.innerHTML=`<defs><linearGradient id="bl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe066"/><stop offset=".5" stop-color="#ffcf1a"/><stop offset="1" stop-color="#e6ae00"/></linearGradient>
 <linearGradient id="cs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a4a4a"/><stop offset="1" stop-color="#1d1d1d"/></linearGradient></defs>
 <rect x="${x0-6}" y="${y0}" width="${x1-x0+10}" height="${bh}" fill="url(#bl)" rx="2"/>
@@ -282,55 +483,16 @@ ${ticks}
 <rect x="4" y="${H*0.14}" width="${cw}" height="${H*0.82}" rx="${cw*0.28}" fill="url(#cs)"/>
 <circle cx="${4+cw/2}" cy="${H*0.55}" r="${cw*0.24}" fill="#2b2b2b" stroke="#5a5a5a" stroke-width="2"/>
 <circle cx="${4+cw/2}" cy="${H*0.55}" r="${cw*0.08}" fill="#ffcf1a"/>
-<path d="M${8} ${H*0.2} q${cw*0.2} -${H*0.05} ${cw*0.6} 0" stroke="#777" stroke-width="2" fill="none"/>
-<g id="mark" style="transform:translateX(0)">
+<path d="M8 ${H*0.2} q${cw*0.2} -${H*0.05} ${cw*0.6} 0" stroke="#777" stroke-width="2" fill="none"/>
 <line x1="${mx}" x2="${mx}" y1="${y0-8}" y2="${y0+bh+4}" stroke="#d7261e" stroke-width="3"/>
 <rect x="${lx}" y="2" width="${lw}" height="${y0-14}" rx="4" fill="#d7261e"/>
-<text x="${lx+lw/2}" y="${(y0-14)/2+8}" font-size="17" font-weight="700" text-anchor="middle" fill="#fff" font-family="Barlow Condensed,sans-serif">${lbl}</text></g>`;
+<text x="${lx+lw/2}" y="${(y0-14)/2+8}" font-size="17" font-weight="700" text-anchor="middle" fill="#fff" font-family="Barlow Condensed,sans-serif">${esc(lbl)}</text>`;
   svg.setAttribute('aria-label','Tape measure pulled to '+lbl);
-};
+}
 const ro=new ResizeObserver(draw);ro.observe(svg);
 
-$('rows').addEventListener('input',e=>{
-  const k=e.target.dataset.k;if(!k)return;
-  const i=+e.target.closest('.row').dataset.i;
-  if(!e.target._snap){snap();e.target._snap=1}
-  rows[i][k]=e.target.value;calc();
-});
-$('rows').addEventListener('focusout',e=>{e.target._snap=0});
-$('rows').addEventListener('click',e=>{
-  const b=e.target.closest('button');if(!b)return;
-  const i=+b.closest('.row').dataset.i;snap();
-  if(b.dataset.a==='op')rows[i].op*=-1;
-  else{rows.splice(i,1);if(!rows.length)rows.push({op:1,ft:'',in:'',fr:'0'})}
-  renderRows();calc();
-  const f=document.querySelector(`.row[data-i="${Math.min(i,rows.length-1)}"] [data-a="${b.dataset.a}"]`);if(f)f.focus();
-});
-$('add').onclick=()=>{snap();rows.push({op:1,ft:'',in:'',fr:'0'});renderRows();calc();$('ft'+(rows.length-1)).focus()};
-$('clear').onclick=()=>{snap();rows=[{op:1,ft:'',in:'',fr:'0'}];isSample=false;renderRows();calc();$('ft0').focus()};
-$('undo').onclick=()=>{const s=undoStack.pop();if(s){rows=JSON.parse(s);renderRows();calc()}$('undo').disabled=!undoStack.length};
-$('den').onchange=e=>{den=+e.target.value;calc()};
-['ci','cf','fi'].forEach(id=>$(id).addEventListener('input',conv));
-['aft','ain','afr','bft','bin','bfr','bx'].forEach(id=>$(id).addEventListener('input',md));
-const press=(on,off)=>{$(on).setAttribute('aria-pressed','true');$(off).setAttribute('aria-pressed','false')};
-$('opd').onclick=()=>{mop='d';press('opd','opm');md()};
-$('opm').onclick=()=>{mop='m';press('opm','opd');md()};
-$('blen').onclick=()=>{bmode='len';press('blen','bnum');$('bl').hidden=false;$('bn').hidden=true;md()};
-$('bnum').onclick=()=>{bmode='num';press('bnum','blen');$('bl').hidden=true;$('bn').hidden=false;md()};
-$('usetot').onclick=()=>{
-  const n=Math.round(Math.abs(total)*16),ft=Math.floor(n/192),r=n-ft*192,w=Math.floor(r/16),f=r%16;
-  $('aft').value=ft;$('ain').value=w;$('afr').value=FR[f];md();
-};
-$('copy').onclick=async()=>{
-  const txt=`${$('total').textContent} (${$('tin').textContent}, ${$('tft').textContent})`;
-  try{await navigator.clipboard.writeText(txt);$('toast').textContent='Copied: '+txt}
-  catch(e){$('toast').textContent='Copy blocked here. Total: '+txt}
-};
-document.addEventListener('keydown',e=>{
-  if(e.key==='Enter'&&e.target.closest('.row')){e.preventDefault();$('add').click()}
-});
-
-renderRows();calc();
+const se=load('ftin-expr');if(typeof se==='string'&&se.trim())ex.value=se;
+renderHist();renderRows();list();md();conv();quick();show(location.hash.slice(1));
 }
 </script>
 </body>
